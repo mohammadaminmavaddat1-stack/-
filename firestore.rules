@@ -1,0 +1,437 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAppOwner() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'mohammadaminmavaddat1@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidTimestamp(value) {
+      return value is timestamp && value <= request.time;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'emergencyFund', 'emergencyTarget', 'safeAssets', 'riskCapital',
+          'monthlyExpense', 'defaultRiskPercent', 'minRiskReward', 'largestAssetPercent',
+          'currencyCode', 'themeModeName', 'dailyLossLimitPercent', 'weeklyLossLimitPercent',
+          'strictModeEnabled', 'activePortfolio', 'portfoliosCsv', 'onboardingCompleted',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'emergencyFund', 'emergencyTarget', 'safeAssets', 'riskCapital',
+          'monthlyExpense', 'defaultRiskPercent', 'minRiskReward', 'largestAssetPercent',
+          'currencyCode', 'themeModeName', 'dailyLossLimitPercent', 'weeklyLossLimitPercent',
+          'strictModeEnabled', 'activePortfolio', 'portfoliosCsv', 'onboardingCompleted',
+          'updatedAt'
+        ]) &&
+        data.emergencyFund is number && data.emergencyFund >= 0 &&
+        data.emergencyTarget is number && data.emergencyTarget >= 0 &&
+        data.safeAssets is number && data.safeAssets >= 0 &&
+        data.riskCapital is number && data.riskCapital >= 0 &&
+        data.monthlyExpense is number && data.monthlyExpense >= 0 &&
+        data.defaultRiskPercent is number && data.defaultRiskPercent >= 0.1 && data.defaultRiskPercent <= 25 &&
+        data.minRiskReward is number && data.minRiskReward >= 0.5 && data.minRiskReward <= 20 &&
+        data.largestAssetPercent is number && data.largestAssetPercent >= 0 && data.largestAssetPercent <= 100 &&
+        data.currencyCode is string && data.currencyCode.size() >= 1 && data.currencyCode.size() <= 10 &&
+        data.themeModeName is string && data.themeModeName.size() >= 1 && data.themeModeName.size() <= 20 &&
+        data.dailyLossLimitPercent is number && data.dailyLossLimitPercent >= 0.5 && data.dailyLossLimitPercent <= 50 &&
+        data.weeklyLossLimitPercent is number && data.weeklyLossLimitPercent >= 0.5 && data.weeklyLossLimitPercent <= 100 &&
+        data.strictModeEnabled is bool &&
+        data.activePortfolio is string && data.activePortfolio.size() <= 40 &&
+        data.portfoliosCsv is string && data.portfoliosCsv.size() <= 400 &&
+        data.onboardingCompleted is bool &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTrade(data) {
+      return data.keys().hasAll([
+          'localId', 'symbol', 'directionName', 'modeName', 'entryPrice', 'stopLoss',
+          'takeProfit', 'positionValue', 'units', 'riskAmount', 'riskPercent',
+          'leverage', 'plannedRR', 'emotionName', 'checklistScore', 'statusName',
+          'notes', 'portfolioName', 'createdAtMs', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'localId', 'symbol', 'directionName', 'modeName', 'entryPrice', 'stopLoss',
+          'takeProfit', 'exitPrice', 'positionValue', 'units', 'riskAmount', 'riskPercent',
+          'leverage', 'plannedRR', 'actualPnL', 'actualRMultiple', 'emotionName',
+          'checklistScore', 'statusName', 'notes', 'portfolioName', 'createdAtMs',
+          'closedAtMs', 'updatedAt'
+        ]) &&
+        data.localId is int && data.localId >= 0 &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 40 &&
+        data.directionName in ['LONG', 'SHORT'] &&
+        data.modeName in ['PAPER', 'REAL'] &&
+        data.entryPrice is number && data.entryPrice >= 0 &&
+        data.stopLoss is number && data.stopLoss >= 0 &&
+        data.takeProfit is number && data.takeProfit >= 0 &&
+        (!('exitPrice' in data) || data.exitPrice == null || (data.exitPrice is number && data.exitPrice >= 0)) &&
+        data.positionValue is number && data.positionValue >= 0 &&
+        data.units is number && data.units >= 0 &&
+        data.riskAmount is number && data.riskAmount >= 0 &&
+        data.riskPercent is number && data.riskPercent >= 0 && data.riskPercent <= 100 &&
+        data.leverage is int && data.leverage >= 1 && data.leverage <= 200 &&
+        data.plannedRR is number && data.plannedRR >= 0 &&
+        (!('actualPnL' in data) || data.actualPnL == null || data.actualPnL is number) &&
+        (!('actualRMultiple' in data) || data.actualRMultiple == null || data.actualRMultiple is number) &&
+        data.emotionName is string && data.emotionName.size() >= 1 && data.emotionName.size() <= 30 &&
+        data.checklistScore is int && data.checklistScore >= 0 && data.checklistScore <= 5 &&
+        data.statusName in ['OPEN', 'WIN', 'LOSS', 'BREAKEVEN'] &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.portfolioName is string && data.portfolioName.size() <= 40 &&
+        data.createdAtMs is int && data.createdAtMs >= 0 &&
+        (!('closedAtMs' in data) || data.closedAtMs == null || (data.closedAtMs is int && data.closedAtMs >= 0)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRules(data) {
+      return data.keys().hasAll([
+          'enabled', 'maxTradesPerDay', 'maxLeverage', 'maxRiskPercent',
+          'tradingHoursEnabled', 'allowedStartHour', 'allowedEndHour', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'enabled', 'maxTradesPerDay', 'maxLeverage', 'maxRiskPercent',
+          'tradingHoursEnabled', 'allowedStartHour', 'allowedEndHour', 'updatedAt'
+        ]) &&
+        data.enabled is bool &&
+        data.maxTradesPerDay is int && data.maxTradesPerDay >= 1 && data.maxTradesPerDay <= 100 &&
+        data.maxLeverage is int && data.maxLeverage >= 1 && data.maxLeverage <= 125 &&
+        data.maxRiskPercent is number && data.maxRiskPercent >= 0.25 && data.maxRiskPercent <= 25 &&
+        data.tradingHoursEnabled is bool &&
+        data.allowedStartHour is int && data.allowedStartHour >= 0 && data.allowedStartHour <= 23 &&
+        data.allowedEndHour is int && data.allowedEndHour >= 0 && data.allowedEndHour <= 23 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll(['tierName', 'active', 'source', 'activatedEmail', 'updatedAt']) &&
+        data.keys().hasOnly(['tierName', 'active', 'source', 'activatedEmail', 'expiresAtMs', 'updatedAt']) &&
+        data.tierName in ['STANDARD', 'PRO'] &&
+        data.active is bool &&
+        data.source in ['OWNER_DIRECT', 'DIRECT_ACCOUNT'] &&
+        data.activatedEmail is string && data.activatedEmail.size() <= 120 &&
+        (!('expiresAtMs' in data) || (data.expiresAtMs is int && data.expiresAtMs >= 0)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidActivationRequest(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'planDurationDays', 'status', 'note', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'planDurationDays', 'status', 'note', 'updatedAt']) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() <= 120 &&
+        data.planDurationDays in [0, 30, 90, 365] &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        data.note is string && data.note.size() <= 300 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['latestVersionCode', 'minVersionCode', 'latestVersionName', 'message', 'downloadUrl', 'updatedAt']) &&
+        data.keys().hasOnly(['latestVersionCode', 'minVersionCode', 'latestVersionName', 'message', 'downloadUrl', 'updatedAt']) &&
+        data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 100000 &&
+        data.minVersionCode is int && data.minVersionCode >= 1 && data.minVersionCode <= 100000 &&
+        data.latestVersionName is string && data.latestVersionName.size() >= 1 && data.latestVersionName.size() <= 24 &&
+        data.message is string && data.message.size() <= 300 &&
+        data.downloadUrl is string && data.downloadUrl.size() <= 300 &&
+        (data.downloadUrl == '' || data.downloadUrl.matches('^https://[^\\s]+$')) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWalletBalance(data) {
+      return data.keys().hasAll(['balanceUsd', 'balanceToman', 'updatedAt']) &&
+        data.keys().hasOnly(['balanceUsd', 'balanceToman', 'updatedAt']) &&
+        data.balanceUsd is number && data.balanceUsd >= 0 && data.balanceUsd <= 100000000 &&
+        data.balanceToman is number && data.balanceToman >= 0 && data.balanceToman <= 1000000000000 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWalletRequest(data, requestId) {
+      return data.keys().hasAll([
+          'requestId', 'uid', 'email', 'type', 'currency', 'amount',
+          'trackingOrDestination', 'note', 'status', 'ownerNote', 'createdAtMs', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requestId', 'uid', 'email', 'type', 'currency', 'amount',
+          'trackingOrDestination', 'note', 'status', 'ownerNote', 'createdAtMs', 'updatedAt'
+        ]) &&
+        data.requestId == requestId &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 120 &&
+        data.type in ['DEPOSIT', 'WITHDRAW'] &&
+        data.currency in ['USD', 'TOMAN'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 1000000000000 &&
+        data.trackingOrDestination is string && data.trackingOrDestination.size() <= 160 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        data.ownerNote is string && data.ownerNote.size() <= 200 &&
+        data.createdAtMs is int && data.createdAtMs >= 0 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(docId) && isValidProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(docId) && isValidProfile(incoming());
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/trades/{tradeId} {
+      allow get: if isOwner(userId) && isValidId(tradeId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(tradeId) && isValidTrade(incoming());
+      allow update: if isOwner(userId) && isValidId(tradeId) && isValidTrade(incoming());
+      allow delete: if isOwner(userId) && isValidId(tradeId);
+    }
+
+    match /users/{userId}/rules/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(docId) && isValidRules(incoming());
+      allow update: if isOwner(userId) && isValidId(docId) && isValidRules(incoming());
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/subscription/{docId} {
+      allow get: if (isOwner(userId) || isAppOwner()) && isValidId(docId);
+      allow list: if isOwner(userId) || isAppOwner();
+      allow create: if isAppOwner() && isValidId(docId) && isValidSubscription(incoming());
+      allow update: if isAppOwner() && isValidId(docId) && isValidSubscription(incoming());
+      allow delete: if isAppOwner() && isValidId(docId);
+    }
+
+    match /users/{userId}/wallet/{docId} {
+      allow get: if (isOwner(userId) || isAppOwner()) && isValidId(docId);
+      allow list: if isOwner(userId) || isAppOwner();
+      allow create: if isAppOwner() && isValidId(docId) && isValidWalletBalance(incoming());
+      allow update: if isAppOwner() && isValidId(docId) && isValidWalletBalance(incoming());
+      allow delete: if isAppOwner() && isValidId(docId);
+    }
+
+    match /activation_requests/{userId} {
+      allow get: if (isOwner(userId) || isAppOwner()) && isValidId(userId);
+      allow list: if isAppOwner();
+      allow create: if isValidId(userId) && isValidActivationRequest(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING') ||
+        isAppOwner()
+      );
+      allow update: if isValidId(userId) && isValidActivationRequest(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING') ||
+        isAppOwner()
+      );
+      allow delete: if (isOwner(userId) || isAppOwner()) && isValidId(userId);
+    }
+
+    match /wallet_requests/{requestId} {
+      allow get: if isAppOwner() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAppOwner() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(requestId) && isValidWalletRequest(incoming(), requestId) && (
+        (isOwner(incoming().uid) && incoming().status == 'PENDING' && incoming().ownerNote == '') ||
+        isAppOwner()
+      );
+      allow update: if isAppOwner() && isValidId(requestId) && isValidWalletRequest(incoming(), requestId) &&
+        incoming().uid == resource.data.uid &&
+        incoming().type == resource.data.type &&
+        incoming().currency == resource.data.currency &&
+        incoming().amount == resource.data.amount;
+      allow delete: if isAppOwner() && isValidId(requestId);
+    }
+
+    function isValidServerMarket(data, marketId) {
+      return data.keys().hasAll(['symbol', 'nameFa', 'priceUsd', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['symbol', 'nameFa', 'priceUsd', 'active', 'updatedAt']) &&
+        data.symbol == marketId &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+        data.nameFa is string && data.nameFa.size() >= 1 && data.nameFa.size() <= 40 &&
+        data.priceUsd is number && data.priceUsd > 0 && data.priceUsd <= 100000000 &&
+        data.active is bool &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServerOrder(data, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'uid', 'email', 'symbol', 'side', 'quantity', 'entryPrice',
+          'exitPrice', 'stopLoss', 'takeProfit', 'pnlUsd', 'status',
+          'createdAtMs', 'closedAtMs', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId', 'uid', 'email', 'symbol', 'side', 'quantity', 'entryPrice',
+          'exitPrice', 'stopLoss', 'takeProfit', 'pnlUsd', 'status',
+          'createdAtMs', 'closedAtMs', 'updatedAt'
+        ]) &&
+        data.orderId == orderId &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 120 &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+        data.side in ['BUY', 'SELL'] &&
+        data.quantity is number && data.quantity > 0 && data.quantity <= 100000000 &&
+        data.entryPrice is number && data.entryPrice > 0 && data.entryPrice <= 100000000 &&
+        data.exitPrice is number && data.exitPrice >= 0 && data.exitPrice <= 100000000 &&
+        data.stopLoss is number && data.stopLoss >= 0 && data.stopLoss <= 100000000 &&
+        data.takeProfit is number && data.takeProfit >= 0 && data.takeProfit <= 100000000 &&
+        data.pnlUsd is number && data.pnlUsd >= -100000000 && data.pnlUsd <= 100000000 &&
+        data.status in ['OPEN', 'PENDING_SETTLEMENT', 'SETTLED', 'CANCELLED'] &&
+        data.createdAtMs is int && data.createdAtMs >= 0 &&
+        data.closedAtMs is int && data.closedAtMs >= 0 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /server_markets/{marketId} {
+      allow get: if isSignedIn() && isValidId(marketId);
+      allow list: if isSignedIn();
+      allow create: if isAppOwner() && isValidId(marketId) && isValidServerMarket(incoming(), marketId);
+      allow update: if isAppOwner() && isValidId(marketId) && isValidServerMarket(incoming(), marketId);
+      allow delete: if isAppOwner() && isValidId(marketId);
+    }
+
+    match /server_orders/{orderId} {
+      allow get: if isAppOwner() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAppOwner() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(orderId) && isValidServerOrder(incoming(), orderId) && (
+        (isOwner(incoming().uid) && incoming().status == 'OPEN' && incoming().pnlUsd == 0 && incoming().exitPrice == 0) ||
+        isAppOwner()
+      );
+      allow update: if isValidId(orderId) && isValidServerOrder(incoming(), orderId) &&
+        incoming().uid == resource.data.uid &&
+        incoming().symbol == resource.data.symbol &&
+        incoming().side == resource.data.side &&
+        incoming().quantity == resource.data.quantity &&
+        incoming().entryPrice == resource.data.entryPrice && (
+          isAppOwner() ||
+          (isOwner(resource.data.uid) &&
+            resource.data.status == 'OPEN' &&
+            incoming().status == 'PENDING_SETTLEMENT' &&
+            incoming().stopLoss == resource.data.stopLoss &&
+            incoming().takeProfit == resource.data.takeProfit &&
+            incoming().createdAtMs == resource.data.createdAtMs)
+        );
+      allow delete: if isAppOwner() && isValidId(orderId);
+    }
+
+    function isValidCryptoWalletConfig(data) {
+      return data.keys().hasAll([
+          'bnbBep20Address', 'usdtBep20Address', 'usdtTrc20Address', 'btcAddress', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bnbBep20Address', 'usdtBep20Address', 'usdtTrc20Address', 'btcAddress', 'updatedAt'
+        ]) &&
+        data.bnbBep20Address is string && data.bnbBep20Address.size() <= 128 &&
+        data.usdtBep20Address is string && data.usdtBep20Address.size() <= 128 &&
+        data.usdtTrc20Address is string && data.usdtTrc20Address.size() <= 128 &&
+        data.btcAddress is string && data.btcAddress.size() <= 128 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /wallet_config/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if false;
+      allow create: if isAppOwner() && isValidId(docId) && isValidCryptoWalletConfig(incoming());
+      allow update: if isAppOwner() && isValidId(docId) && isValidCryptoWalletConfig(incoming());
+      allow delete: if isAppOwner() && isValidId(docId);
+    }
+
+    function isValidKycRequest(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'fullName', 'nationalCode',
+          'idCardImageBase64', 'selfieImageBase64',
+          'status', 'ownerNote', 'submittedAtMs', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'fullName', 'nationalCode',
+          'idCardImageBase64', 'selfieImageBase64',
+          'status', 'ownerNote', 'submittedAtMs', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() <= 120 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+        data.nationalCode is string && data.nationalCode.matches('^[0-9]{10}$') &&
+        data.idCardImageBase64 is string && data.idCardImageBase64.size() >= 100 && data.idCardImageBase64.size() <= 140000 &&
+        data.selfieImageBase64 is string && data.selfieImageBase64.size() >= 100 && data.selfieImageBase64.size() <= 140000 &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        data.ownerNote is string && data.ownerNote.size() <= 240 &&
+        data.submittedAtMs is int && data.submittedAtMs >= 0 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBankAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'bankName', 'cardHolderName',
+          'cardNumber', 'shebaNumber', 'status', 'ownerNote',
+          'submittedAtMs', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'bankName', 'cardHolderName',
+          'cardNumber', 'shebaNumber', 'status', 'ownerNote',
+          'submittedAtMs', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() <= 120 &&
+        data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 50 &&
+        data.cardHolderName is string && data.cardHolderName.size() >= 2 && data.cardHolderName.size() <= 80 &&
+        data.cardNumber is string && data.cardNumber.matches('^[0-9]{16}$') &&
+        data.shebaNumber is string && data.shebaNumber.matches('^IR[0-9]{24}$') &&
+        data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        data.ownerNote is string && data.ownerNote.size() <= 240 &&
+        data.submittedAtMs is int && data.submittedAtMs >= 0 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /kyc_requests/{userId} {
+      allow get: if (isOwner(userId) || isAppOwner()) && isValidId(userId);
+      allow list: if isAppOwner();
+      allow create: if isValidId(userId) && isValidKycRequest(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING' && incoming().ownerNote == '') ||
+        isAppOwner()
+      );
+      allow update: if isValidId(userId) && isValidKycRequest(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING' && incoming().ownerNote == '') ||
+        isAppOwner()
+      );
+      allow delete: if isAppOwner() && isValidId(userId);
+    }
+
+    match /bank_accounts/{userId} {
+      allow get: if (isOwner(userId) || isAppOwner()) && isValidId(userId);
+      allow list: if isAppOwner();
+      allow create: if isValidId(userId) && isValidBankAccount(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING' && incoming().ownerNote == '') ||
+        isAppOwner()
+      );
+      allow update: if isValidId(userId) && isValidBankAccount(incoming(), userId) && (
+        (isOwner(userId) && incoming().status == 'PENDING' && incoming().ownerNote == '') ||
+        isAppOwner()
+      );
+      allow delete: if isAppOwner() && isValidId(userId);
+    }
+
+    match /app_config/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if false;
+      allow create: if isAppOwner() && isValidId(docId) && isValidAppConfig(incoming());
+      allow update: if isAppOwner() && isValidId(docId) && isValidAppConfig(incoming());
+      allow delete: if isAppOwner() && isValidId(docId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ریسکو",
+  "description": "ابزار حرفه‌ای مدیریت ریسک، محاسبه حجم معامله و حد ضرر، تفکیک سرمایه اضطراری از پول قابل ریسک، چک‌لیست ضد تصمیم احساسی و ژورنال معاملات برای حفاظت از سرمایه واقعی.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

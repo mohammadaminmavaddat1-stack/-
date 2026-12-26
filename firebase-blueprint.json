@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "CapitalProfileSync": {
+      "title": "CapitalProfileSync",
+      "description": "User-scoped capital allocation and risk settings synced to Firestore without local PIN secrets.",
+      "type": "object",
+      "properties": {
+        "emergencyFund": { "type": "number", "description": "Emergency fund amount" },
+        "emergencyTarget": { "type": "number", "description": "Target emergency fund" },
+        "safeAssets": { "type": "number", "description": "Safe low-risk assets amount" },
+        "riskCapital": { "type": "number", "description": "Risk capital reserved for trading" },
+        "monthlyExpense": { "type": "number", "description": "Monthly living expense baseline" },
+        "defaultRiskPercent": { "type": "number", "description": "Default risk percentage per trade" },
+        "minRiskReward": { "type": "number", "description": "Minimum preferred reward-to-risk ratio" },
+        "largestAssetPercent": { "type": "number", "description": "Largest concentration percentage in one asset" },
+        "currencyCode": { "type": "string", "description": "Display currency code" },
+        "themeModeName": { "type": "string", "description": "App theme mode" },
+        "dailyLossLimitPercent": { "type": "number", "description": "Daily drawdown limit percentage" },
+        "weeklyLossLimitPercent": { "type": "number", "description": "Weekly drawdown limit percentage" },
+        "strictModeEnabled": { "type": "boolean", "description": "Strict lock on daily loss breach" },
+        "activePortfolio": { "type": "string", "description": "Active portfolio filter name" },
+        "portfoliosCsv": { "type": "string", "description": "Comma-separated portfolio list" },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding completed" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "emergencyFund", "emergencyTarget", "safeAssets", "riskCapital",
+        "monthlyExpense", "defaultRiskPercent", "minRiskReward", "largestAssetPercent",
+        "currencyCode", "themeModeName", "dailyLossLimitPercent", "weeklyLossLimitPercent",
+        "strictModeEnabled", "activePortfolio", "portfoliosCsv", "onboardingCompleted", "updatedAt"
+      ]
+    },
+    "TradeEntrySync": {
+      "title": "TradeEntrySync",
+      "description": "User-scoped trade journal entry synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "integer", "description": "Local Room primary key" },
+        "symbol": { "type": "string", "description": "Asset ticker symbol" },
+        "directionName": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "modeName": { "type": "string", "enum": ["PAPER", "REAL"] },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "positionValue": { "type": "number" },
+        "units": { "type": "number" },
+        "riskAmount": { "type": "number" },
+        "riskPercent": { "type": "number" },
+        "leverage": { "type": "integer" },
+        "plannedRR": { "type": "number" },
+        "actualPnL": { "type": "number" },
+        "actualRMultiple": { "type": "number" },
+        "emotionName": { "type": "string" },
+        "checklistScore": { "type": "integer" },
+        "statusName": { "type": "string", "enum": ["OPEN", "WIN", "LOSS", "BREAKEVEN"] },
+        "notes": { "type": "string" },
+        "portfolioName": { "type": "string" },
+        "createdAtMs": { "type": "integer" },
+        "closedAtMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "localId", "symbol", "directionName", "modeName", "entryPrice", "stopLoss",
+        "takeProfit", "positionValue", "units", "riskAmount", "riskPercent",
+        "leverage", "plannedRR", "emotionName", "checklistScore", "statusName",
+        "notes", "portfolioName", "createdAtMs", "updatedAt"
+      ]
+    },
+    "TradingRulesSync": {
+      "title": "TradingRulesSync",
+      "description": "User-scoped personal trading discipline rules.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "maxTradesPerDay": { "type": "integer" },
+        "maxLeverage": { "type": "integer" },
+        "maxRiskPercent": { "type": "number" },
+        "tradingHoursEnabled": { "type": "boolean" },
+        "allowedStartHour": { "type": "integer" },
+        "allowedEndHour": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "enabled", "maxTradesPerDay", "maxLeverage", "maxRiskPercent",
+        "tradingHoursEnabled", "allowedStartHour", "allowedEndHour", "updatedAt"
+      ]
+    },
+    "SubscriptionEntitlement": {
+      "title": "SubscriptionEntitlement",
+      "description": "Direct-to-account Pro subscription entitlement managed exclusively by the verified app owner (not Google Play Billing).",
+      "type": "object",
+      "properties": {
+        "tierName": { "type": "string", "enum": ["STANDARD", "PRO"] },
+        "active": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["OWNER_DIRECT", "DIRECT_ACCOUNT"] },
+        "activatedEmail": { "type": "string" },
+        "expiresAtMs": { "type": "integer", "description": "Optional epoch millis expiration; 0 means unlimited" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": ["tierName", "active", "source", "activatedEmail", "updatedAt"]
+    },
+    "ActivationRequest": {
+      "title": "ActivationRequest",
+      "description": "User-submitted direct Pro activation request reviewed by the verified app owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "planDurationDays": { "type": "integer", "enum": [0, 30, 90, 365] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "note": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "email", "planDurationDays", "status", "note", "updatedAt"]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "Remote app update notice readable by signed-in users and writable only by the verified app owner.",
+      "type": "object",
+      "properties": {
+        "latestVersionCode": { "type": "integer" },
+        "minVersionCode": { "type": "integer" },
+        "latestVersionName": { "type": "string" },
+        "message": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp from FieldValue.serverTimestamp()" }
+      },
+      "required": ["latestVersionCode", "minVersionCode", "latestVersionName", "message", "downloadUrl", "updatedAt"]
+    },
+    "RiscoWalletBalance": {
+      "title": "RiscoWalletBalance",
+      "description": "Server-controlled in-app wallet balance for each user; readable by user/owner and writable exclusively by the verified app owner.",
+      "type": "object",
+      "properties": {
+        "balanceUsd": { "type": "number" },
+        "balanceToman": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["balanceUsd", "balanceToman", "updatedAt"]
+    },
+    "WalletTransactionRequest": {
+      "title": "WalletTransactionRequest",
+      "description": "In-app deposit and withdrawal request submitted directly to Risco's own backend and reviewed by the verified app owner.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "WITHDRAW"] },
+        "currency": { "type": "string", "enum": ["USD", "TOMAN"] },
+        "amount": { "type": "number" },
+        "trackingOrDestination": { "type": "string" },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "ownerNote": { "type": "string" },
+        "createdAtMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requestId", "uid", "email", "type", "currency", "amount",
+        "trackingOrDestination", "note", "status", "ownerNote", "createdAtMs", "updatedAt"
+      ]
+    },
+    "PrivateServerMarket": {
+      "title": "PrivateServerMarket",
+      "description": "Owner-controlled private market instruments inside Risco's isolated server (not connected to live exchanges).",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string" },
+        "nameFa": { "type": "string" },
+        "priceUsd": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "nameFa", "priceUsd", "active", "updatedAt"]
+    },
+    "PrivateServerOrder": {
+      "title": "PrivateServerOrder",
+      "description": "Internal private server positions/orders with owner-verified atomic settlement into users/{uid}/wallet/main.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "symbol": { "type": "string" },
+        "side": { "type": "string", "enum": ["BUY", "SELL"] },
+        "quantity": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "pnlUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "PENDING_SETTLEMENT", "SETTLED", "CANCELLED"] },
+        "createdAtMs": { "type": "integer" },
+        "closedAtMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "uid", "email", "symbol", "side", "quantity", "entryPrice",
+        "exitPrice", "stopLoss", "takeProfit", "pnlUsd", "status",
+        "createdAtMs", "closedAtMs", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/CapitalProfileSync" },
+      "description": "Private user capital profile settings (no PIN secrets)."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/TradeEntrySync" },
+      "description": "Private user trade journal entries."
+    },
+    "/users/{userId}/rules/{docId}": {
+      "schema": { "$ref": "#/entities/TradingRulesSync" },
+      "description": "Private user personal trading rules."
+    },
+    "/users/{userId}/subscription/{docId}": {
+      "schema": { "$ref": "#/entities/SubscriptionEntitlement" },
+      "description": "Read-only for user; writable only by verified app owner for direct-to-account activation."
+    },
+    "/users/{userId}/wallet/{docId}": {
+      "schema": { "$ref": "#/entities/RiscoWalletBalance" },
+      "description": "Read-only for user; writable only by verified app owner when settling deposit/withdraw requests."
+    },
+    "/activation_requests/{userId}": {
+      "schema": { "$ref": "#/entities/ActivationRequest" },
+      "description": "One request document per user; readable/writable by owner or requester (requester locked to PENDING)."
+    },
+    "/wallet_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/WalletTransactionRequest" },
+      "description": "In-app deposit/withdraw requests created by authenticated user (locked to PENDING) and approved/rejected only by verified app owner."
+    },
+    "/server_markets/{marketId}": {
+      "schema": { "$ref": "#/entities/PrivateServerMarket" },
+      "description": "Owner-managed private market instruments isolated from external exchanges."
+    },
+    "/server_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PrivateServerOrder" },
+      "description": "Private server orders/positions; users open and close to PENDING_SETTLEMENT, only verified owner settles PnL."
+    },
+    "/app_config/{docId}": {
+      "schema": { "$ref": "#/entities/AppUpdateConfig" },
+      "description": "Read-only for signed-in users; writable only by verified app owner for in-app update announcements."
+    }
+  }
+}

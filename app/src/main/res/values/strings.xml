@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ریسکو</string>
+    <string name="nav_dashboard">سبد</string>
+    <string name="nav_calculator">محاسبه‌گر</string>
+    <string name="nav_tools">ابزارها</string>
+    <string name="nav_guard">ایمنی</string>
+    <string name="nav_journal">ژورنال</string>
+    <string name="disclaimer_short">ابزار کنترل ریسک — بدون تضمین سود</string>
+    <string name="disclaimer_full">اپلیکیشن ریسکو ابزار مدیریت ریسک، کنترل حد ضرر، ژورنال معاملات و معاملات ریسکو است. معاملات بازار پس از تأیید شارژ حساب توسط مدیر فعال می‌شوند و هیچ تضمین سودی وجود ندارد.</string>
+    <string name="cd_settings">تنظیمات</string>
+    <string name="cd_edit_bucket">ویرایش سبد سرمایه</string>
+    <string name="cd_add_trade">ثبت معامله جدید</string>
+    <string name="cd_close_dialog">بستن</string>
+    <string name="cd_delete_trade">حذف معامله</string>
+    <string name="cd_hero_banner">بنر محافظت از سرمایه</string>
+    <string name="cd_empty_journal">تصویر دفترچه ژورنال معاملات</string>
+    <string name="ai_coach_title">دستیار هوش مصنوعی</string>
+    <string name="ai_coach_subtitle">راهنمای ریسک، سود و زیان</string>
+    <string name="ai_coach_disclaimer">توضیحات صرفاً آموزشی است و هیچ تضمین سودی وجود ندارد.</string>
+    <string name="cd_open_ai_coach">باز کردن دستیار هوش مصنوعی</string>
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_send_message">ارسال پیام</string>
+    <string name="cd_clear_chat">پاک کردن گفتگو</string>
+</resources>

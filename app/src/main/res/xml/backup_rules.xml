@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude local session flags, subscription cache, alert state, and diagnostics logs -->
+    <exclude domain="sharedpref" path="risco_auth_session.xml" />
+    <exclude domain="sharedpref" path="capital_shield_subscription.xml" />
+    <exclude domain="sharedpref" path="risco_alerts_prefs.xml" />
+    <exclude domain="sharedpref" path="risco_exchange_vault.xml" />
+    <exclude domain="file" path="risco_diagnostics.log" />
+</full-backup-content>
