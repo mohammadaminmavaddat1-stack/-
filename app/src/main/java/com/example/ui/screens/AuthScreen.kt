@@ -58,10 +58,12 @@ import com.example.domain.RiskSeverity
 import com.example.domain.RiskWarning
 import com.example.ui.components.RiskWarningCard
 import com.example.ui.theme.LocalShieldColors
+import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.Job
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit,
+    onAuthSuccess: (FirebaseUser) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -73,15 +75,16 @@ fun AuthScreen(
     var isSigningIn by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showPrivacySheet by remember { mutableStateOf(false) }
+    var autoSignInJob by remember { mutableStateOf<Job?>(null) }
     val savedEmail = remember(context) { AuthSessionPrefs.getSavedEmail(context) }
 
     LaunchedEffect(Unit) {
-        attemptAutoSignIn(
+        autoSignInJob = attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,
-            onAuthSuccess = {
+            onAuthSuccess = { user ->
                 isCheckingAuto = false
-                onAuthSuccess()
+                onAuthSuccess(user)
             },
             onUnauthenticated = {
                 isCheckingAuto = false
@@ -186,13 +189,14 @@ fun AuthScreen(
                     Button(
                         onClick = {
                             errorMessage = null
+                            isCheckingAuto = false
                             isSigningIn = true
                             onGoogleSignInClicked(
                                 context = context,
                                 credentialManager = credentialManager,
-                                onAuthSuccess = {
+                                onAuthSuccess = { user ->
                                     isSigningIn = false
-                                    onAuthSuccess()
+                                    onAuthSuccess(user)
                                 },
                                 onAuthError = { msg ->
                                     isSigningIn = false
@@ -201,7 +205,8 @@ fun AuthScreen(
                                 scope = scope,
                                 onAuthCancelled = {
                                     isSigningIn = false
-                                }
+                                },
+                                autoSignInJob = autoSignInJob
                             )
                         },
                         enabled = !isSigningIn && !isCheckingAuto,

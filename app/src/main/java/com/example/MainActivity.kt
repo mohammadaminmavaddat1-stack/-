@@ -194,7 +194,10 @@ class MainActivity : FragmentActivity() {
             if (currentUser == null) {
                 CapitalShieldTheme(themeMode = ThemeMode.SYSTEM) {
                     AuthScreen(
-                        onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+                        onAuthSuccess = { user ->
+                            AuthSessionPrefs.saveVerifiedAccount(this@MainActivity, user.uid, user.email)
+                            currentUser = user
+                        }
                     )
                 }
             } else {
